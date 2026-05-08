@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Placement Portal{% endblock %}</title>
+    <meta name="description"
+        content="A modern placement portal to connect students with top companies for career opportunities.">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-dark: #574fd6;
+            --primary-light: #a89cff;
+            --accent: #ff6b6b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg: #0f0e17;
+            --surface: #1a1929;
+            --surface-2: #232237;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e8e6f0;
+            --text-muted: #8b88a8;
+            --radius: 14px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            --nav-height: 68px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* ---- NAVBAR ---- */
+        .pp-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: var(--nav-height);
+            background: rgba(26, 25, 41, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            justify-content: space-between;
+        }
+
+        .pp-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #fff;
+        }
+
+        .pp-brand .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .pp-brand span.brand-text {
+            color: #fff;
+        }
+
+        .pp-brand span.brand-highlight {
+            color: var(--primary-light);
+        }
+
+        .pp-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pp-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .pp-nav-link:hover,
+        .pp-nav-link.active {
+            background: rgba(108, 99, 255, 0.15);
+            color: var(--primary-light);
+        }
+
+        .pp-nav-link.danger {
+            color: var(--text-muted);
+        }
+
+        .pp-nav-link.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+
+        /* ---- MAIN CONTENT ---- */
+        .pp-main {
+            padding: 2rem 1rem 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ---- CARDS ---- */
+        .pp-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.75rem;
+        }
+
+        .pp-card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .pp-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1rem 0 1.5rem;
+        }
+
+        /* ---- BUTTONS ---- */
+        .btn-pp-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.35);
+        }
+
+        .btn-pp-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.5);
+            color: #fff;
+        }
+
+        .btn-pp-success {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-pp-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.45);
+            color: #fff;
+        }
+
+        .btn-pp-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            background: transparent;
+            color: var(--primary-light);
+            border: 1px solid rgba(108, 99, 255, 0.45);
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pp-outline:hover {
+            background: rgba(108, 99, 255, 0.12);
+            color: var(--primary-light);
+        }
+
+        .btn-disabled {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+
+        /* ---- STATUS BADGES ---- */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .status-applied {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .status-shortlisted {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-selected {
+            background: rgba(34, 197, 94, 0.15);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* ---- FORM CONTROLS ---- */
+        .pp-form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .pp-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pp-input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .pp-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .pp-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea.pp-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* ---- ALERTS ---- */
+        .pp-alert {
+            padding: 12px 16px;
+            border-radius: 9px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pp-alert-error {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .pp-alert-success {
+            background: rgba(34, 197, 94, 0.12);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        /* ---- FOOTER  ---- */
+        .pp-footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            margin-top: 4rem;
+        }
+
+        /* ---- SCROLL BAR ---- */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-2);
+            border-radius: 4px;
+        }
+
+        /* ---- ANIMATIONS ---- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.45s ease both;
+        }
+
+        /* ---- TOAST NOTIFICATIONS ---- */
+        #pp-toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 0.6rem;
+            pointer-events: none;
+        }
+
+        .pp-toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 300px;
+            max-width: 380px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #1e1d30;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            pointer-events: all;
+            animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            cursor: pointer;
+        }
+
+        .pp-toast.toast-hide {
+            animation: toastOut 0.35s ease forwards;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(60px) scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+                max-height: 200px;
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(60px) scale(0.92);
+                max-height: 0;
+                padding: 0;
+                margin: 0;
+            }
+        }
+
+        .pp-toast-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .pp-toast-icon.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .pp-toast-icon.info {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        .pp-toast-icon.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .pp-toast-icon.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .pp-toast-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pp-toast-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .pp-toast-msg {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .pp-toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: color 0.2s;
+        }
+
+        .pp-toast-close:hover {
+            color: #fff;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="pp-navbar">
+        <a class="pp-brand" href="/dashboard/" id="nav-brand">
+            <div class="brand-icon"><i class="fa-solid fa-briefcase"></i></div>
+            <span class="brand-text">Placement<span class="brand-highlight">Portal</span></span>
+        </a>
+
+        {% if request.user.is_authenticated %}
+        <div class="pp-nav-links">
+            {% if request.user.is_staff %}
+            <a href="{% url 'admin_applications' %}" class="pp-nav-link" style="color: var(--accent);">
+                <i class="fa-solid fa-lock fa-sm"></i> Admin Panel
+            </a>
+            {% endif %}
+
+            <a href="/dashboard/" class="pp-nav-link" id="nav-dashboard">
+                <i class="fa-solid fa-gauge-high fa-sm"></i> Dashboard
+            </a>
+            <a href="/companies/" class="pp-nav-link" id="nav-companies">
+                <i class="fa-solid fa-building fa-sm"></i> Companies
+            </a>
+            <a href="/profile/" class="pp-nav-link" id="nav-profile">
+                <i class="fa-solid fa-user-pen fa-sm"></i> Profile
+            </a>
+
+            <a href="{% url 'notifications' %}" class="pp-nav-link position-relative" id="nav-notifications">
+                <i class="fa-solid fa-bell fa-sm"></i>
+                {% if unread_count and unread_count > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                    style="font-size: 0.6rem; transform: translate(-30%, 30%) !important;">
+                    {{ unread_count }}
+                </span>
+                {% endif %}
+            </a>
+
+            <a href="/logout/" class="pp-nav-link danger" id="nav-logout">
+                <i class="fa-solid fa-arrow-right-from-bracket fa-sm"></i> Logout
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    {% if messages %}
+    <div class="pp-main" style="padding-bottom:0; padding-top:1rem;">
+        {% for message in messages %}
+        <div class="pp-alert {% if message.tags == 'error' %}pp-alert-error{% else %}pp-alert-success{% endif %}">
+            <i
+                class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <main class="pp-main fade-in-up">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="pp-footer">
+        &copy; 2025 PlacementPortal &mdash; Empowering students &amp; careers
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Active nav highlight
+        const links = document.querySelectorAll('.pp-nav-link');
+        links.forEach(link => {
+            if (link.href === window.location.href) link.classList.add('active');
+        });
+
+        // ---- Global Toast System ----
+        function showToast(title, msg, type, duration) {
+            type = type || 'success';
+            duration = duration || 5000;
+            const iconMap = {
+                success: 'fa-trophy',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark'
+            };
+            const container = document.getElementById('pp-toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pp-toast';
+            toast.innerHTML = `
+                <div class="pp-toast-icon ${type}">
+                    <i class="fa-solid ${iconMap[type] || 'fa-bell'}"></i>
+                </div>
+                <div class="pp-toast-body">
+                    <div class="pp-toast-title">${title}</div>
+                    ${msg ? `<div class="pp-toast-msg">${msg}</div>` : ''}
+                </div>
+                <button class="pp-toast-close" aria-label="Dismiss">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>`;
+            container.appendChild(toast);
+            const dismiss = () => {
+                toast.classList.add('toast-hide');
+                toast.addEventListener('animationend', () => toast.remove(), { once: true });
+            };
+            toast.querySelector('.pp-toast-close').addEventListener('click', dismiss);
+            setTimeout(dismiss, duration);
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+
+    <!-- Toast container (global) -->
+    <div id="pp-toast-container"></div>
+</body>
+
+</html>

@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+{% block title %}Companies — Placement Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -0.3px;
+    }
+
+    .page-header p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 4px;
+    }
+
+    /* ---- Controls (Search & Sort) ---- */
+    .controls-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        background: var(--surface-2);
+        padding: 0.8rem 1.2rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+    }
+
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-box i {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+    }
+
+    .search-input {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: #fff;
+        padding: 8px 12px 8px 36px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+        border-color: var(--primary-light);
+    }
+
+    .sort-select {
+        background: var(--surface);
+        color: #fff;
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        outline: none;
+        cursor: pointer;
+    }
+
+    /* ---- Company Grid ---- */
+    .company-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .company-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .company-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(108, 99, 255, 0.4);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Deadline countdown ribbon */
+    .countdown-ribbon {
+        position: absolute;
+        top: 12px;
+        right: -32px;
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        padding: 4px 34px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        transform: rotate(45deg);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .countdown-ribbon.urgent {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .countdown-ribbon.expired {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-muted);
+        border-color: var(--border);
+    }
+
+    .company-card-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding-right: 2rem;
+        /* leaves room for ribbon */
+    }
+
+    .company-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), #ff6b6b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: #fff;
+        font-weight: 800;
+        flex-shrink: 0;
+        letter-spacing: -1px;
+    }
+
+    .company-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.3;
+    }
+
+    .company-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 3px;
+        line-height: 1.5;
+    }
+
+    .company-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .chip-cgpa {
+        background: rgba(59, 130, 246, 0.12);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .chip-deadline {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    /* ---- Eligibility Meter ---- */
+    .eligibility-container {
+        margin-top: 5px;
+    }
+
+    .eligibility-text {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+
+    .eligibility-bar-bg {
+        height: 6px;
+        background: var(--surface-2);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .eligibility-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.5s ease;
+    }
+
+    .eligible-fill {
+        background: linear-gradient(90deg, #22c55e, #16a34a);
+    }
+
+    .ineligible-fill {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+
+    .company-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .app-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .pill-applied {
+        background: rgba(59, 130, 246, 0.15);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .pill-shortlisted {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .pill-selected {
+        background: rgba(34, 197, 94, 0.15);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .pill-rejected {
+        background: rgba(239, 68, 68, 0.15);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .not-eligible-text {
+        font-size: 0.82rem;
+        color: #fca5a5;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .companies-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(108, 99, 255, 0.15);
+        color: var(--primary-light);
+        border: 1px solid rgba(108, 99, 255, 0.25);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .no-companies {
+        text-align: center;
+        padding: 5rem 1rem;
+        color: var(--text-muted);
+    }
+
+    .no-companies i {
+        font-size: 3rem;
+        display: block;
+        margin-bottom: 1rem;
+        color: rgba(255, 255, 255, 0.08);
+    }
+
+    .hidden {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1><i class="fa-solid fa-building" style="color:var(--primary-light); margin-right:10px;"></i>Available
+            Companies</h1>
+        <p>Browse and apply to companies that match your profile</p>
+    </div>
+    <span class="companies-count">
+        <i class="fa-solid fa-list"></i> <span id="visible-count">{{ companies|length }}</span> listing(s)
+    </span>
+</div>
+
+{% if companies %}
+<!-- Live Search & Sort -->
+<div class="controls-bar">
+    <div class="search-box">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" id="company-search" class="search-input" placeholder="Search companies or branch...">
+    </div>
+    <select id="company-sort" class="sort-select">
+        <option value="default">Sort By: Recommended</option>
+        <option value="deadline">Deadline: Soonest</option>
+        <option value="cgpa">Min CGPA: Low to High</option>
+        <option value="name">Name: A to Z</option>
+    </select>
+</div>
+
+<div class="company-grid" id="company-grid">
+    {% for company in companies %}
+    <div class="company-card" data-name="{{ company.name|lower }}" data-branch="{{ company.branch|lower|default:'' }}"
+        data-deadline="{{ company.deadline|date:'Y-m-d' }}" data-cgpa="{{ company.eligibility_cgpa }}">
+
+        <!-- Deadline Countdown Logic -->
+        {% if today > company.deadline %}
+        <div class="countdown-ribbon expired">Expired</div>
+        {% else %}
+        <!-- Using difference in days (approximate here using timeuntil) -->
+        <div class="countdown-ribbon {% if company.deadline|timeuntil:today|length < 8 %}urgent{% endif %}">
+            {{ company.deadline|timeuntil:today }} left
+        </div>
+        {% endif %}
+
+        <div class="company-card-header">
+            <div class="company-avatar">{{ company.name|slice:":2"|upper }}</div>
+            <div>
+                <div class="company-name">{{ company.name }}</div>
+                <div class="company-desc">{{ company.description|truncatechars:90 }}</div>
+            </div>
+        </div>
+
+        <div class="company-meta">
+            <span class="meta-chip chip-cgpa"><i class="fa-solid fa-graduation-cap fa-xs"></i> Min CGPA: {{
+                company.eligibility_cgpa }}</span>
+            <span class="meta-chip chip-deadline"><i class="fa-regular fa-calendar fa-xs"></i> {{
+                company.deadline|date:"d M Y" }}</span>
+        </div>
+
+        <!-- Eligibility Meter -->
+        <div class="eligibility-container">
+            {% if student.cgpa %}
+            {% if student.cgpa >= company.eligibility_cgpa %}
+            <div class="eligibility-text">
+                <span>Your CGPA: {{ student.cgpa }}</span>
+                <span style="color:#86efac;">Eligible <i class="fa-solid fa-check"></i></span>
+            </div>
+            <div class="eligibility-bar-bg">
+                <div class="eligibility-bar-fill eligible-fill" style="width: 100%;"></div>
+            </div>
+            {% else %}
+            <div class="eligibility-text">
+                <span>Your CGPA: {{ student.cgpa }}</span>
+                <span style="color:#fca5a5;">Requires {{ company.eligibility_cgpa }}</span>
+            </div>
+            <div class="eligibility-bar-bg">
+                <!-- Math: (student.cgpa / eligibility) * 100 -->
+                <div class="eligibility-bar-fill ineligible-fill"
+                    style="width: {% widthratio student.cgpa company.eligibility_cgpa 100 %}%;"></div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="eligibility-text">
+                <span>Your CGPA: Not set</span>
+            </div>
+            <div class="eligibility-bar-bg">
+                <div class="eligibility-bar-fill" style="width: 0%; background:var(--border);"></div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="company-footer">
+            {% if company.id in applied_companies %}
+            {% for app in applications %}
+            {% if app.company.id == company.id %}
+            {% if app.status == "Applied" %}
+            <span class="app-status-pill pill-applied"><i class="fa-solid fa-clock fa-xs"></i> Applied</span>
+            {% elif app.status == "Shortlisted" %}
+            <span class="app-status-pill pill-shortlisted"><i class="fa-solid fa-hourglass-half fa-xs"></i>
+                Shortlisted!</span>
+            {% elif app.status == "Selected" %}
+            <span class="app-status-pill pill-selected"><i class="fa-solid fa-circle-check fa-xs"></i> Selected
+                🎉</span>
+            {% elif app.status == "Rejected" %}
+            <span class="app-status-pill pill-rejected"><i class="fa-solid fa-circle-xmark fa-xs"></i> Rejected</span>
+            {% endif %}
+            {% endif %}
+            {% endfor %}
+            {% elif today > company.deadline %}
+            <span class="not-eligible-text" style="color:var(--text-muted);"><i class="fa-solid fa-ban"></i> Deadline
+                Passed</span>
+            {% elif student.cgpa and student.cgpa >= company.eligibility_cgpa %}
+            <a href="/apply/{{ company.id }}/" class="btn-pp-primary" id="apply-btn-{{ company.id }}">
+                <i class="fa-solid fa-paper-plane"></i> Apply Now
+            </a>
+            {% else %}
+            <span class="not-eligible-text">
+                <i class="fa-solid fa-circle-xmark"></i> Not Eligible
+                {% if not student.cgpa %}
+                — <a href="/profile/"
+                    style="color:var(--primary-light); font-weight:600; font-size:0.82rem; text-decoration:none;">Update
+                    CGPA</a>
+                {% endif %}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="pp-card no-companies">
+    <i class="fa-solid fa-building-circle-exclamation"></i>
+    <p>No companies are listed at the moment. Check back soon!</p>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const searchInput = document.getElementById('company-search');
+    const sortSelect = document.getElementById('company-sort');
+    const grid = document.getElementById('company-grid');
+    const visibleCount = document.getElementById('visible-count');
+
+    if (grid && searchInput && sortSelect) {
+        // Collect all cards into an array for sorting
+        const cards = Array.from(grid.querySelectorAll('.company-card'));
+
+        function applySearchAndSort() {
+            const query = searchInput.value.toLowerCase().trim();
+            const sortBy = sortSelect.value;
+            let count = 0;
+
+            // Step 1: Filter
+            cards.forEach(card => {
+                const name = card.dataset.name;
+                const branch = card.dataset.branch;
+                if (name.includes(query) || branch.includes(query)) {
+                    card.classList.remove('hidden');
+                    count++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            visibleCount.textContent = count;
+
+            // Step 2: Sort visible cards
+            const visibleCards = cards.filter(c => !c.classList.contains('hidden'));
+
+            visibleCards.sort((a, b) => {
+                if (sortBy === 'deadline') {
+                    return new Date(a.dataset.deadline) - new Date(b.dataset.deadline);
+                } else if (sortBy === 'cgpa') {
+                    return parseFloat(a.dataset.cgpa) - parseFloat(b.dataset.cgpa);
+                } else if (sortBy === 'name') {
+                    return a.dataset.name.localeCompare(b.dataset.name);
+                }
+                return 0; // default (id order)
+            });
+
+            // Re-append sorted elements
+            visibleCards.forEach(card => grid.appendChild(card));
+        }
+
+        searchInput.addEventListener('input', applySearchAndSort);
+        sortSelect.addEventListener('change', applySearchAndSort);
+    }
+</script>
+{% endblock %}

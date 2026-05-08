@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Placement Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    .notif-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        display: flex;
+        gap: 1.25rem;
+        align-items: flex-start;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-bottom: 1rem;
+    }
+
+    .notif-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .notif-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(108, 99, 255, 0.15);
+        color: var(--primary-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .notif-body {
+        flex: 1;
+    }
+
+    .notif-text {
+        font-size: 1.05rem;
+        color: #fff;
+        line-height: 1.4;
+        margin-bottom: 0.25rem;
+    }
+
+    .notif-time {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pp-card" style="max-width: 800px; margin: 0 auto;">
+    <div class="pp-card-title">
+        <i class="fa-solid fa-bell" style="color:var(--primary-light); margin-right:8px;"></i>
+        Your Notifications
+    </div>
+    <hr class="pp-divider">
+
+    {% for notif in notifications %}
+    <div class="notif-card">
+        <div class="notif-icon">
+            {% if "Selected" in notif.message or "🎉" in notif.message %}
+            <i class="fa-solid fa-trophy" style="color:#86efac;"></i>
+            {% elif "Shortlisted" in notif.message or "🎯" in notif.message %}
+            <i class="fa-solid fa-star" style="color:#fcd34d;"></i>
+            {% elif "Rejected" in notif.message %}
+            <i class="fa-solid fa-circle-xmark" style="color:#fca5a5;"></i>
+            {% else %}
+            <i class="fa-solid fa-message"></i>
+            {% endif %}
+        </div>
+        <div class="notif-body">
+            <div class="notif-text">{{ notif.message }}</div>
+            <div class="notif-time">{{ notif.created_at|timesince }} ago</div>
+        </div>
+    </div>
+    {% empty %}
+    <div style="text-align:center; padding: 3rem 1rem; color: var(--text-muted);">
+        <i class="fa-regular fa-bell-slash" style="font-size: 3rem; opacity: 0.5; margin-bottom: 1rem;"></i>
+        <p>You don't have any notifications yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

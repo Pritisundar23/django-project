@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Applications{% endblock %}
+
+{% block extra_head %}
+<style>
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+        background: var(--surface);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 1rem 1.25rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .admin-table th {
+        background: var(--surface-2);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .admin-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .app-status-form {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .status-select {
+        background: var(--surface-2);
+        color: #fff;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 0.85rem;
+        outline: none;
+    }
+
+    .btn-update {
+        background: rgba(108, 99, 255, 0.2);
+        color: var(--primary-light);
+        border: 1px solid rgba(108, 99, 255, 0.4);
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .btn-update:hover {
+        background: var(--primary);
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+    <div>
+        <h1 style="color:#fff; font-weight:800; font-size:1.75rem;"><i class="fa-solid fa-lock"
+                style="color:var(--accent);"></i> Admin Panel</h1>
+        <p style="color:var(--text-muted);">Manage student applications and update statuses.</p>
+    </div>
+</div>
+
+<div class="pp-card" style="padding:0; overflow-x:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Company</th>
+                <th>Applied On</th>
+                <th>Current Status</th>
+                <th>Update Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td style="font-weight:600; color:#fff;">
+                    {{ app.student.user.username }}<br>
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:400;">CGPA: {{
+                        app.student.cgpa|default:"-" }} &bull; {{ app.student.branch|default:"-" }}</span>
+                </td>
+                <td style="color:#fff;">{{ app.company.name }}</td>
+                <td style="font-size:0.85rem; color:var(--text-muted);">{{ app.applied_on|date:"d M Y, H:i" }}</td>
+                <td>
+                    {% if app.status == "Applied" %}
+                    <span class="status-badge status-applied">{{ app.status }}</span>
+                    {% elif app.status == "Shortlisted" %}
+                    <span class="status-badge status-shortlisted">{{ app.status }}</span>
+                    {% elif app.status == "Selected" %}
+                    <span class="status-badge status-selected">{{ app.status }}</span>
+                    {% elif app.status == "Rejected" %}
+                    <span class="status-badge status-rejected">{{ app.status }}</span>
+                    {% else %}
+                    <span class="status-badge status-applied">{{ app.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="POST" class="app-status-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="app_id" value="{{ app.id }}">
+                        <select name="status" class="status-select">
+                            {% for val, display in status_choices %}
+                            <option value="{{ val }}" {% if app.status==val %}selected{% endif %}>{{ display }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-update">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align:center; padding:3rem; color:var(--text-muted);">No applications found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

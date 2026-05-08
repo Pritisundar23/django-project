@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Placement Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-form-card {
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    /* ---- Avatar upload area ---- */
+    .avatar-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        flex-shrink: 0;
+    }
+
+    .avatar-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(108, 99, 255, 0.4);
+        box-shadow: 0 0 0 5px rgba(108, 99, 255, 0.1);
+        display: block;
+        background: var(--surface-2);
+    }
+
+    .avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.25), rgba(255, 107, 107, 0.15));
+        border: 3px dashed rgba(108, 99, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--primary-light);
+    }
+
+    .avatar-upload-btn {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 2px solid var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        box-shadow: 0 2px 8px rgba(108, 99, 255, 0.5);
+    }
+
+    .avatar-upload-btn:hover {
+        background: var(--primary-dark);
+        transform: scale(1.1);
+    }
+
+    /* Hidden real file input */
+    #picture-input {
+        display: none;
+    }
+
+    .avatar-hint {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    .avatar-hint strong {
+        color: var(--primary-light);
+    }
+
+    /* Drop zone highlight while dragging */
+    .avatar-wrapper.drag-over .avatar-img,
+    .avatar-wrapper.drag-over .avatar-placeholder {
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 6px rgba(108, 99, 255, 0.2);
+    }
+
+    /* Filename chip */
+    .file-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(108, 99, 255, 0.12);
+        border: 1px solid rgba(108, 99, 255, 0.25);
+        color: var(--primary-light);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #file-chip-wrap {
+        min-height: 24px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-form-card">
+    <div class="pp-card">
+        <div class="pp-card-title">
+            <i class="fa-solid fa-id-card" style="color:var(--primary-light); margin-right:8px;"></i>
+            Student Profile
+        </div>
+        <hr class="pp-divider">
+
+        <form method="POST" enctype="multipart/form-data" id="profile-form">
+            {% csrf_token %}
+
+            <!-- ===== Profile Picture ===== -->
+            <div class="avatar-section">
+                <div class="avatar-wrapper" id="avatar-wrapper" title="Click the pencil or drag & drop an image">
+
+                    {% if student.profile_picture %}
+                    <img src="{{ student.profile_picture.url }}" alt="Profile picture" class="avatar-img"
+                        id="avatar-preview">
+                    {% else %}
+                    <div class="avatar-placeholder" id="avatar-placeholder">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <img src="" alt="" class="avatar-img" id="avatar-preview" style="display:none;">
+                    {% endif %}
+
+                    <!-- Pencil overlay button -->
+                    <label for="picture-input" class="avatar-upload-btn" id="avatar-edit-btn" title="Upload photo">
+                        <i class="fa-solid fa-pen"></i>
+                    </label>
+                </div>
+
+                <!-- Filename chip -->
+                <div id="file-chip-wrap"></div>
+
+                <p class="avatar-hint">
+                    Click the <strong>pencil icon</strong> or drag &amp; drop an image.<br>
+                    Accepted: JPG, PNG, GIF &bull; Max 5 MB
+                </p>
+
+                <!-- Hidden real file input -->
+                <input type="file" id="picture-input" name="profile_picture" accept="image/*">
+            </div>
+
+            <!-- ===== Branch ===== -->
+            <div class="pp-form-group">
+                <label class="pp-label" for="branch">
+                    <i class="fa-solid fa-code-branch"></i> Branch
+                </label>
+                <input type="text" id="branch" name="branch" class="pp-input" value="{{ student.branch }}"
+                    placeholder="e.g. Computer Science">
+            </div>
+
+            <!-- ===== CGPA ===== -->
+            <div class="pp-form-group">
+                <label class="pp-label" for="cgpa">
+                    <i class="fa-solid fa-graduation-cap"></i> CGPA
+                </label>
+                <input type="text" id="cgpa" name="cgpa" class="pp-input" value="{{ student.cgpa }}"
+                    placeholder="e.g. 8.75">
+            </div>
+
+            <!-- ===== Skills ===== -->
+            <div class="pp-form-group">
+                <label class="pp-label" for="skills">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Skills
+                </label>
+                <textarea id="skills" name="skills" class="pp-input" rows="4"
+                    placeholder="Python, Django, React...">{{ student.skills }}</textarea>
+            </div>
+
+            <!-- ===== Actions ===== -->
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+                <button type="submit" class="btn-pp-primary" id="update-profile-btn">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Profile
+                </button>
+                <a href="{% url 'logout' %}" class="btn-pp-outline"
+                    style="color:#fca5a5; border-color:rgba(239,68,68,0.35);" id="profile-logout-btn">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const input = document.getElementById('picture-input');
+    const preview = document.getElementById('avatar-preview');
+    const placeholder = document.getElementById('avatar-placeholder');
+    const wrapper = document.getElementById('avatar-wrapper');
+    const chipWrap = document.getElementById('file-chip-wrap');
+
+    function loadFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('File too large', 'Please choose an image under 5 MB.', 'warning', 5000);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+
+            // Update chip
+            chipWrap.innerHTML =
+                `<span class="file-chip">
+                    <i class="fa-solid fa-image"></i>
+                    ${file.name}
+                </span>`;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Click-to-upload via label already wired; read on change
+    input.addEventListener('change', () => {
+        if (input.files[0]) loadFile(input.files[0]);
+    });
+
+    // Drag & drop onto the avatar circle
+    wrapper.addEventListener('dragover', e => {
+        e.preventDefault();
+        wrapper.classList.add('drag-over');
+    });
+    wrapper.addEventListener('dragleave', () => wrapper.classList.remove('drag-over'));
+    wrapper.addEventListener('drop', e => {
+        e.preventDefault();
+        wrapper.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            // Inject into the real file input so it submits with the form
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            loadFile(file);
+        }
+    });
+</script>
+{% endblock %}
